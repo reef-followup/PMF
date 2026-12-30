@@ -116,7 +116,7 @@ let loaded=false;
 function tab(a){$('tasks').hidden=a;$('archive').hidden=!a;$('tab1').classList.toggle('on',!a);$('tab2').classList.toggle('on',a);if(a&&!loaded)load()}
 $('tab1').onclick=()=>tab(false);$('tab2').onclick=()=>tab(true);
 async function load(){$('am').textContent='جاري التحميل…';
- try{const r=await fetch('https://api.github.com/repos/Zaheralhamami/Saudi-Reef/contents/');if(!r.ok)throw 0;
+ try{const r=await fetch('https://api.github.com/repos/'+location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||location.hostname)+'/contents/');if(!r.ok)throw 0;
   const f=(await r.json()).filter(x=>/\.(pdf|docx?)$/i.test(x.name)).sort((a,b)=>b.name.localeCompare(a.name,'ar'));loaded=true;
   $('am').textContent=f.length?'عدد المحاضر: '+f.length:'ما فيه محاضر مؤرشفة للحين.';
   $('files').replaceChildren(...f.map(x=>{const a=el('a','box file');a.href=encodeURIComponent(x.name);a.target='_blank';a.append(el('b','',x.name.split('.').pop().toUpperCase()),el('span','',x.name.replace(/\.[^.]+$/,'')));return a}))
