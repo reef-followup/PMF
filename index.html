@@ -1,0 +1,21 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>متابعة المهام | Zaher Alhamami</title><style>
+body{font-family:Tahoma,sans-serif;background:#f3f6f4;color:#14251f;max-width:960px;margin:0 auto;padding:12px;line-height:1.7}
+header{background:#0f5c48;color:#fff;border-radius:10px;padding:16px;border-bottom:5px solid #c9a44c}h1{margin:0;font-size:1.4rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.card,.task{background:#fff;border:1px solid #cfdbd5;border-radius:8px;padding:10px 14px}.card b{display:block;font-size:1.7rem;color:#0f5c48}
+.row{display:grid;grid-template-columns:100px 1fr 30px;gap:8px;align-items:center}.row i{display:block;height:12px;background:#0f5c48}
+.task{margin:8px 0}small{display:block;opacity:.7}select,button{font:inherit;padding:8px;margin-inline-end:6px}
+@media print{select,button{display:none}header{print-color-adjust:exact}}
+</style></head><body>
+<header><h1>لوحة متابعة مخرجات الاجتماعات</h1>إعداد: Zaher Alhamami<small>نسخة تجريبية ببيانات غير حقيقية</small></header>
+<div class="cards" id="cards"></div><h2>المهام حسب المسؤول</h2><div id="chart"></div>
+<h2>المهام</h2><select id="f" aria-label="الحالة"><option value="">كل الحالات</option><option>مستمر</option><option>منجز</option><option>لم ينجز</option></select><button onclick="print()">طباعة التقرير</button><div id="list"></div>
+<script>
+const T=[['إعداد تقرير المشروع أ','موظف 1','منجز'],['مخاطبة المقاول ب','موظف 2','مستمر'],['تحديث سجل الطلبات','موظف 1','منجز'],['تجهيز عرض الاجتماع','موظف 3','لم ينجز'],['مراجعة المحضر','موظف 2','منجز']];
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const c=k=>T.filter(x=>x[2]===k).length,d=c('منجز'),b=d+c('لم ينجز');
+for(const [n,v] of [['إجمالي المهام',T.length],['منجزة',d],['مستمرة',c('مستمر')],['لم تنجز',c('لم ينجز')],['نسبة الإنجاز',(b?Math.round(d/b*100):0)+'%']]){const e=el('div',n,'card');e.append(el('b',String(v)));$('cards').append(e)}
+const m={};T.forEach(x=>m[x[1]]=(m[x[1]]||0)+1);
+for(const [n,v] of Object.entries(m)){const r=el('div','','row'),i=el('i');i.style.width=v/Math.max(...Object.values(m))*100+'%';r.append(el('span',n),i,el('span',String(v)));$('chart').append(r)}
+function draw(){$('list').replaceChildren(...T.filter(x=>!$('f').value||x[2]===$('f').value).map(([t,o,s])=>{const e=el('div',t,'task');e.append(el('small',o+' | '+s));return e}))}
+$('f').onchange=draw;draw();
+</script></body></html>
