@@ -1,7 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متابعة المهام | Zaher Alhamami</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;--g:#0f5c48;--g2:#17805f;--gold:#c9a44c;--bg:#f4f6f5;--ink:#12211c;--mute:#66756f;--line:#e4eae7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;line-height:1.7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;line-height:1.7}
 main{max-width:980px;margin:0 auto;padding:12px 14px 40px}
 header{background:linear-gradient(135deg,#0b4636,var(--g2));color:#fff;border-radius:20px;padding:18px;border-bottom:5px solid var(--gold);print-color-adjust:exact;-webkit-print-color-adjust:exact}
 header img{display:block;height:58px;background:#fff;border-radius:12px;padding:7px 12px}
@@ -32,6 +33,17 @@ select:focus,input:focus,button:focus-visible{outline:2px solid var(--g2)}
 .stat em{display:block;height:6px;border-radius:4px;background:#fff;overflow:hidden}.stat em i{display:block;height:100%;background:currentColor}
 .pend{font:inherit;width:100%;border:1.5px dashed var(--gold);background:#fffaf0;color:#7a5600;border-radius:12px;padding:10px;cursor:pointer}.pend.on{background:#7a5600;color:#fff;border-style:solid}
 .file{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:inherit}.file b{background:#e6f1ed;color:var(--g);border-radius:10px;padding:6px 10px;font-size:.75rem}.file span{flex:1;overflow-wrap:anywhere}
+button,input,select{font-family:"Tajawal",sans-serif!important}
+#report{font-family:-apple-system,"SF Arabic",Tahoma,sans-serif}
+.tbox{background:#fff;border-radius:14px;overflow:hidden;margin-top:14px;box-shadow:0 4px 14px #0001}
+.thd{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-weight:700;color:#fff;background:var(--c);print-color-adjust:exact}.thd b{background:#fff3;border-radius:20px;padding:0 12px}
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed}.tbl th{background:#f4f7f6;font-size:.75rem;color:#5d6d67;padding:6px 3px}
+.tbl th:nth-child(1){width:28px}.tbl th:nth-child(3){width:84px}.tbl th:nth-child(4){width:44px}
+.tbl td{border-top:1px solid #e6ecea;padding:9px 6px;font-size:.88rem;line-height:1.75;vertical-align:middle;overflow-wrap:anywhere}.tbl tr:nth-child(odd) td{background:#fafbfb}
+.tbl td:not(:nth-child(2)){text-align:center}.tbl td:nth-child(1){font-weight:700;color:var(--c)}.tbl td:nth-child(3){font-size:.78rem;border-inline:1px solid #e6ecea}
+.tbl td:nth-child(3) div+div{border-top:1px dashed #ccd6d2;margin-top:4px;padding-top:4px}.tbl small{display:block;color:var(--mute);font-size:.75rem;margin-top:4px}
+.ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--c);font-weight:700}
+@media(min-width:760px){.tbl th:nth-child(3){width:180px}.tbl th:nth-child(4){width:70px}}
 footer{text-align:center;color:var(--mute);font-size:.8rem;margin-top:24px}
 #report{display:none}
 @page{size:A4;margin:10mm}
@@ -104,9 +116,14 @@ function draw(){
  $('lt').textContent=(who?'مهام '+who:'المهام')+' ('+shown.length+')';
  $('list').replaceChildren();
  if(!shown.length)$('list').append(el('p','','ما فيه مهام بهذا الاختيار.'));
- for(const [k,c,l] of K){const r=shown.filter(x=>x[2]===k);if(!r.length)continue;const g=el('div','grid');
-  r.forEach(([t,o,,note,nd])=>{const card=el('article','box task '+c),who_=el('div');o.split('، ').forEach(m=>who_.append(el('span','chip',m)));card.append(el('span','badge',nd?l+' · لم تُناقش مع مدير الإدارة':l),el('p','',t),who_);if(note)card.append(el('div','note',note));g.append(card)});
-  $('list').append(el('h2','',(k==='مستمر'?'المهام المستمرة':k==='منجز'?'المهام المنجزة':'المهام غير المنجزة')+' ('+r.length+')'),g)}
+ for(const [k,c,l] of K){const r=shown.filter(x=>x[2]===k);if(!r.length)continue;
+  const box=el('section','tbox '+c),hd=el('div','thd'),tb=el('table','tbl'),h=tb.insertRow();
+  hd.append(el('span','',k==='مستمر'?'المهام المستمرة':k==='منجز'?'المهام المنجزة':'المهام غير المنجزة'),el('b','',r.length));
+  ['م','المهمة','المسؤول','الحالة'].forEach(t=>h.append(el('th','',t)));
+  r.forEach(([t,o,,note,nd],i)=>{const tr=tb.insertRow(),task=el('td','',t),who_=el('td'),st=el('td'),ic=el('span','ic',k==='منجز'?'✓':k==='مستمر'?'↻':'!');
+   if(note)task.append(el('small','',note));if(nd)task.append(el('small','','لم تُناقش مع مدير الإدارة'));
+   o.split('، ').forEach(m=>who_.append(el('div','',m)));ic.title=l;ic.setAttribute('aria-label',l);st.append(ic);tr.append(el('td','',i+1),task,who_,st)});
+  box.append(hd,tb);$('list').append(box)}
 }
 $('who').onchange=$('q').oninput=draw;
 $('pend').onclick=()=>{pend=!pend;status='';draw()};
