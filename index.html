@@ -15,13 +15,12 @@ h2{font-size:1.05rem;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
 .stats{flex:1;min-width:240px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{font:inherit;text-align:start;border:0;border-radius:14px;padding:10px 14px;background:var(--soft);color:var(--c);cursor:pointer;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .stat b{display:block;font-size:1.8rem;line-height:1.3}.stat.on{outline:2px solid var(--c)}
-.all{--c:#0f5c48;--soft:#e6f1ed}.done{--c:#147a4b;--soft:#e3f5ea}.go{--c:#9a6200;--soft:#fdf0d5}.no{--c:#b3362b;--soft:#fbe5e2}
+.all{--c:#1f5c99;--soft:#e4eef9}.done{--c:#147a4b;--soft:#e3f5ea}.go{--c:#9a6200;--soft:#fdf0d5}.no{--c:#b3362b;--soft:#fbe5e2}
 .filter{padding:14px;display:grid;gap:10px}
 label{font-size:.85rem;color:var(--mute);display:block;margin-bottom:4px}
 select,input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px}
 select:focus,input:focus,button:focus-visible{outline:2px solid var(--g2)}
 .btns{display:flex;gap:8px}.btn{flex:1;font:inherit;border:1.5px solid var(--g);border-radius:12px;padding:9px;background:var(--g);color:#fff;cursor:pointer}.btn.alt{background:#fff;color:var(--g)}
-.people{padding:6px 14px}.person{font:inherit;color:inherit;width:100%;display:grid;grid-template-columns:130px 1fr 28px;gap:10px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:start;cursor:pointer}.person:last-child{border:0}
 .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line);print-color-adjust:exact;-webkit-print-color-adjust:exact}.bar i{background:var(--c);display:block}
 .grid{display:grid;gap:10px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
 .task{padding:14px;border-inline-start:6px solid var(--c);break-inside:avoid}
@@ -69,7 +68,6 @@ footer{text-align:center;color:var(--mute);font-size:.8rem;margin-top:24px}
 <section class="box sum"><div class="ring" id="ring"><div><b id="pct"></b><span>نسبة الإنجاز</span></div></div><div class="stats" id="stats"></div></section>
 <h2>البحث والفلترة</h2>
 <section class="box filter"><div><label for="who">اسم الموظف</label><select id="who"><option value="">جميع الموظفين</option></select></div><div><label for="q">بحث في المهام</label><input id="q" placeholder="اكتب كلمة من المهمة"></div><button class="pend" id="pend"></button><div class="btns"><button class="btn" id="print">طباعة التقرير</button><button class="btn alt" id="clear">إلغاء الفلترة</button></div></section>
-<div id="ph"><h2>المهام حسب الموظف</h2><section class="box people" id="people"></section></div>
 <h2 id="lt">المهام</h2><div id="list"></div>
 </div>
 <div id="archive" hidden><h2>أرشيف محاضر الاجتماعات</h2><p id="am"></p><div id="files"></div></div>
@@ -108,10 +106,7 @@ function draw(){
  $('pct').textContent=base?Math.round(d/base*100)+'%':'—';
  $('ring').style.background='conic-gradient(#17805f '+(base?d/base*360:0)+'deg,#e4eae7 0)';
  $('stats').replaceChildren(...[['','all','إجمالي المهام',mine.length],...K.map(([k,c,l])=>[k,c,l,n(k)])].map(([k,c,l,v])=>{const b=el('button','stat '+c+(status===k&&k?' on':''),l);b.append(el('b','',v));b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+SV[c]+'</svg>');const em=el('em'),f=el('i');f.style.width=(mine.length?v/mine.length*100:0)+'%';em.append(f);b.append(em);b.onclick=()=>{status=k;draw();$('lt').scrollIntoView({behavior:'smooth'})};return b}));
- $('ph').hidden=!!who;
  $('pend').textContent='منجزة ولم تُناقش مع مدير الإدارة ('+T.filter(x=>x[2]==='منجز'&&x[4]&&(!who||owners(x).includes(who))).length+')';$('pend').classList.toggle('on',pend);
- const max=Math.max(...names.map(m=>T.filter(x=>owners(x).includes(m)).length));
- $('people').replaceChildren(...names.map(m=>[m,T.filter(x=>owners(x).includes(m))]).sort((a,b)=>b[1].length-a[1].length).map(([m,r])=>{const b=el('button','person'),bar=el('span','bar');bar.style.width=r.length/max*100+'%';K.forEach(([k,c])=>{const i=el('i',c);i.style.flex=r.filter(x=>x[2]===k).length;bar.append(i)});const w=el('span');w.append(bar);b.append(el('span','',m),w,el('b','',r.length));b.onclick=()=>{$('who').value=m;status='';draw();window.scrollTo({top:0,behavior:'smooth'})};return b}));
  const shown=mine.filter(x=>!status||x[2]===status);report(shown,who);
  $('lt').textContent=(who?'مهام '+who:'المهام')+' ('+shown.length+')';
  $('list').replaceChildren();
