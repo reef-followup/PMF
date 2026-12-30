@@ -43,6 +43,10 @@ button,input,select{font-family:"Tajawal",sans-serif!important}
 .tbl td:nth-child(3) div+div{border-top:1px dashed #ccd6d2;margin-top:4px;padding-top:4px}.tbl small{display:block;color:var(--mute);font-size:.75rem;margin-top:4px}
 .ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--c);font-weight:700}
 @media(min-width:760px){.tbl th:nth-child(3){width:180px}.tbl th:nth-child(4){width:70px}}
+.bot{overflow:hidden;margin-top:22px}.bhd{background:linear-gradient(135deg,#0b4636,var(--g2));color:#fff;padding:12px 14px;border-bottom:4px solid var(--gold)}.bhd b{display:block;font-size:1.1rem}
+.bbd{padding:12px}#chat{max-height:380px;overflow-y:auto}#chat p{white-space:pre-line;background:#eef2f0;border-radius:14px;padding:8px 12px;margin:0 0 8px;margin-inline-end:30px;font-size:.9rem}#chat p.me{background:var(--g);color:#fff;margin-inline:60px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chips button{border:1.5px solid var(--g2);background:#fff;color:var(--g);border-radius:20px;padding:4px 12px;cursor:pointer}
+#bf{display:flex;gap:8px}#bf input{flex:1;min-width:0}#bf .btn{flex:none;padding:9px 16px}
 footer{text-align:center;color:var(--mute);font-size:.8rem;margin-top:24px}
 #report{display:none}
 @page{size:A4;margin:10mm}
@@ -69,6 +73,7 @@ footer{text-align:center;color:var(--mute);font-size:.8rem;margin-top:24px}
 <h2>البحث والفلترة</h2>
 <section class="box filter"><div><label for="who">اسم الموظف</label><select id="who"><option value="">جميع الموظفين</option></select></div><div><label for="q">بحث في المهام</label><input id="q" placeholder="اكتب كلمة من المهمة"></div><button class="pend" id="pend"></button><div class="btns"><button class="btn" id="print">طباعة التقرير</button><button class="btn alt" id="clear">إلغاء الفلترة</button></div></section>
 <h2 id="lt">المهام</h2><div id="list"></div>
+<section class="box bot"><div class="bhd"><b>🤖 مساعد زاهر</b>اسألني عن مهمتك</div><div class="bbd"><div id="chat" aria-live="polite"></div><div class="chips" id="chips"></div><form id="bf"><input id="bq" aria-label="سؤالك" placeholder="اكتب سؤالك أو اسمك…" autocomplete="off"><button class="btn">إرسال</button></form></div></section>
 </div>
 <div id="archive" hidden><h2>أرشيف محاضر الاجتماعات</h2><p id="am"></p><div id="files"></div></div>
 <footer>ريف السعودية</footer></main><div id="report"></div>
@@ -134,4 +139,28 @@ async function load(){$('am').textContent='جاري التحميل…';
   $('files').replaceChildren(...f.map(x=>{const a=el('a','box file');a.href=encodeURIComponent(x.name);a.target='_blank';a.append(el('b','',x.name.split('.').pop().toUpperCase()),el('span','',x.name.replace(/\.[^.]+$/,'')));return a}))
  }catch(e){$('am').textContent='تعذر تحميل المحاضر، حدّث الصفحة بعد شوي.'}}
 draw();
+const norm=t=>t.replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[؟?!.،,]/g,' ').replace(/\s+/g,' ').trim();
+const LB={'مستمر':'المستمرة','منجز':'المنجزة','لم ينجز':'غير المنجزة'};
+const list=r=>r.map((x,i)=>(i+1)+'. '+x[0]+' ('+(x[2]==='لم ينجز'?'لم تنجز':x[2])+')').join('\n\n');
+function answer(text){
+ const q=norm(text),w=q.split(' ');
+ const found=names.filter(n=>n!=='الجميع').map(n=>{const p=norm(n.replace(/^.\. /,''));const parts=p.split(' ');return[n,q.includes(p)?9:parts.filter(z=>w.includes(z)||w.includes('ل'+z)).length]}).filter(x=>x[1]);
+ const top=Math.max(0,...found.map(x=>x[1])),who=found.filter(x=>x[1]===top).map(x=>x[0]);
+ const st=/(غير|لم|ما) ?(تم )?(ال)?(منجز|تنجز|ينجز|انجز)|متاخر|متعثر/.test(q)?'لم ينجز':/مستمر|جاري/.test(q)?'مستمر':/منجز|خلص/.test(q)?'منجز':'';
+ if(who.length>1)return 'تقصد مين؟\n'+who.join('\n');
+ if(who.length){const r=T.filter(x=>owners(x).includes(who[0])&&(!st||x[2]===st));return r.length?'مهام '+who[0]+(st?' '+LB[st]:'')+' ('+r.length+'):\n\n'+list(r):'ما فيه مهام '+(st?LB[st]+' ':'')+'باسم '+who[0]+'.'}
+ if(/مهامي|مهمتي/.test(q))return 'اكتب اسمك، مثل: مهام زاهر';
+ const n=k=>T.filter(x=>x[2]===k).length,d=n('منجز'),base=d+n('لم ينجز');
+ if(/نسبه|كم|ملخص|اجمالي/.test(q))return 'إجمالي المهام '+T.length+'\nالمنجزة '+d+'، المستمرة '+n('مستمر')+'، غير المنجزة '+n('لم ينجز')+'\nنسبة الإنجاز '+(base?Math.round(d/base*100):0)+'%';
+ if(st){const r=T.filter(x=>x[2]===st);return 'المهام '+LB[st]+' ('+r.length+'):\n\n'+list(r)}
+ if(/سلام|هلا|مرحبا/.test(q))return 'هلا 👋 اسألني عن المهام.';
+ const skip=['وش','ايش','عن','في','من','على','مهمه','مهام','المهام','مشروع'],keys=w.filter(z=>z.length>2&&!skip.includes(z));
+ const r=keys.length?T.filter(x=>keys.every(z=>norm(x[0]).includes(z))):[];
+ return r.length?'لقيت '+r.length+':\n\n'+list(r):'ما فهمت سؤالك. أنا أرد على المهام فقط، جرّب: مهام زاهر، المهام المستمرة، كم نسبة الإنجاز.';
+}
+function say(t,me){const p=el('p',me?'me':'',t);$('chat').append(p);$('chat').scrollTop=me?$('chat').scrollHeight:p.offsetTop-$('chat').offsetTop}
+function ask(t){t=t.trim();if(!t)return;say(t,true);say(answer(t))}
+$('bf').onsubmit=e=>{e.preventDefault();ask($('bq').value);$('bq').value=''};
+['وش مهامي؟','المهام المستمرة','المهام غير المنجزة','كم نسبة الإنجاز؟'].forEach(t=>{const b=el('button','',t);b.type='button';b.onclick=()=>ask(t);$('chips').append(b)});
+say('هلا 👋 أنا مساعد آلي، أرد على أسئلتك عن مهام الاجتماعات.');
 </script></body></html>
